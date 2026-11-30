@@ -1,0 +1,479 @@
+*{
+    padding: 0px;
+    margin: 0px;
+}
+
+/* Page action.html */
+
+header{
+    display: flex;
+    background-color: black;
+    justify-content: space-between;
+    padding: 13px 25px;
+    height: 95px;
+}
+
+header .logo{
+    margin-top: 15px;
+}
+
+header .logo img{
+    border-radius: 5px;
+}
+
+header .reunion{
+    margin: 30px 25px;
+}
+
+header .reunion a{
+    text-decoration: none;
+    background-color: black;
+    color: white;
+    border: 1px solid white;
+    padding: 8px 22px;
+    font-size: 1.5em;
+    border-radius: 5px;
+    transition: 0.7s;
+}
+
+header .reunion a:hover{
+    background-color: white;
+    color: #343b61;
+    border: 1px solid white;
+}
+
+main .presentation1{
+    display: flex;
+    justify-content: space-around;
+    margin-top: 45px;
+}
+
+main .presentation1 .bienvenue{
+    margin-top: 115px;
+    margin-left: 30px
+}
+
+.presentation1 .bienvenue h1{
+    font-size: 2.1em;
+    font-family: 'Times New Roman', Times, serif;
+    color: #343b61;
+}
+
+.presentation1 .bienvenue p{
+    margin-top: 25px;
+    font-size: 1.6em;
+    line-height: 36px;
+}
+
+.presentation1 .image{
+    width: 60%;
+    margin: 15px;
+}
+
+.presentation1 .image img{
+    border-top-left-radius: 250px;
+    border-bottom-left-radius: 250px;
+}
+
+.presentation2{
+    background-color: #343b61;
+    display: flex;
+    justify-content: space-around;
+    margin-top: 130px;
+    padding: 30px 0px;
+    border-top-right-radius: 250px;
+    border-bottom-right-radius: 250px;
+}
+
+.presentation2 .bienvenue{
+    margin-top: 170px;
+}
+
+.presentation2 .bienvenue p{
+    font-size: 1.6em;
+    color: white;
+    line-height: 40px;
+}
+
+.presentation2 .image{
+    width: 60%;
+    margin: 15px;
+}
+
+.presentation3{
+    display: flex;
+    justify-content: space-around;
+    margin-top: 130px;
+    padding: 30px 0px;
+}
+
+.presentation3 .bienvenue{
+    margin-top: 125px;
+    margin-left: 15px;
+    background-color: #343b61;
+    color: white;
+    height: 190px;
+    padding: 15px;
+    border-top-left-radius: 15px;
+    border-bottom-left-radius: 15px;
+    border-bottom-right-radius: 190px;
+}
+
+.presentation3 .bienvenue p{
+    font-size: 1.6em;
+    line-height: 40px;
+    margin-top: 22px;
+}
+
+.presentation3 .image{
+    width: 60%;
+    margin: 15px;
+}
+
+.presentation3 .image img{
+    border-top-left-radius: 250px;
+}
+
+/*footer*/
+
+footer{
+    min-height: 500px;
+    background-color: #000;
+    margin-top: 115px;
+}
+
+footer .information article{
+    display: inline-block;
+    margin-right: 152px;
+    margin-left: 10px;
+    vertical-align: top;
+}
+
+footer .information article h2{
+    font-size: 130%;
+    color: #add8e6de;
+    padding: 12px;
+    font-weight: normal;
+    margin-left: 8px;
+}
+
+footer .information article p{
+    padding: 10px;
+    margin-left: 15px;
+    color: rgba(255, 255, 255, 0.842);
+    font-size: 110%;
+}
+
+footer .information article a{
+    color: rgba(255, 255, 255, 0.842);
+    text-decoration: none;
+    transition: 0.4s;
+}
+
+footer .information article a:hover{
+    text-decoration: underline;
+    color: rgb(255, 255, 255);
+}
+
+footer .autres{
+    padding-top: 30px;
+    margin-top: 25px;
+    border-top: 0.2px solid #add8e677;
+}
+
+footer .autres h2{
+    color: #add8e6de;
+    padding-bottom: 15px;
+    font-size: 130%;
+    font-weight: normal;
+}
+
+footer .autres .rs{
+    float: left;
+    margin-left: 15px;
+}
+
+footer .autres .rs p{
+    padding-bottom: 15px;
+    font-size: 110%;
+}
+
+footer .autres .rs p img{
+    border-radius: 5px;
+}
+
+
+footer .autres .rs a{
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.842);
+    vertical-align: 10px;
+    padding-left: 8px;
+}
+
+footer .autres .rs a:hover{
+    color:rgb(255, 255, 255);
+    text-decoration: underline;
+}
+
+footer .autres .developpeur{
+    float: right;
+    margin-right: 15px;
+}
+
+footer .autres .developpeur p{
+    color: rgba(255, 255, 255, 0.842);
+    padding-bottom: 15px;
+    font-size: 110%;
+}
+
+footer .autres .mention-legale{
+    text-align: center;
+    clear: both;
+    padding-top: 15px;
+}
+
+footer .autres .mention-legale .p1{
+    font-size: 115%;
+    color: #add8e6de;
+}
+
+footer .autres .mention-legale .p2{
+    font-size: 170%;
+    color: #fff;
+}
+
+/*Page connexion.html*/
+
+#connexion{
+    background-color: black;
+}
+
+#connexion .contenu-reunion{
+    width: 28%;
+    height: 230px;
+    margin: 190px auto;
+    background-color: white;
+    padding: 30px 0px;
+    border-radius: 8px;
+}
+
+#connexion .contenu-reunion .nouvelleR{
+    width: 90%;
+    margin: 25px auto;
+    border-radius: 8px;
+    background-color: #343b61;
+    color: white;
+    text-align: center;
+    padding: 6px 0px;
+}
+
+#connexion .contenu-reunion .nouvelleR a{
+    width: 100%;
+    text-decoration: none;
+    font-size: 1.7em;
+    font-family: 'Times New Roman', Times, serif;
+    cursor: pointer;
+    padding: 7px 0px;
+    border-radius: 8px;
+    color: white;
+    margin-left: 12px;
+    vertical-align: -5px;
+}
+
+#connexion .contenu-reunion .rejoindreR{
+    width: 90%;
+    margin: 30px auto; 
+}
+
+#connexion .contenu-reunion .rejoindreR input{
+    width: 48%;
+    padding: 11px 0px;
+    text-align: center;
+    font-family: 'Times New Roman', Times, serif;
+    border-radius: 8px;
+    border: none;
+    border: 1px solid #343b61;
+    font-size: 1.1em;
+}
+
+#connexion .contenu-reunion .rejoindreR a{
+    font-size: 1.7em;
+    background-color: #343b61;
+    border:  1px solid #343b61;
+    text-decoration: none;
+    font-family: 'Times New Roman', Times, serif;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-left: 32px;
+    transition: 0.7s;
+}
+
+#connexion .contenu-reunion .rejoindreR a:hover{
+    background-color: white;
+    border:  1px solid #343b61;
+    color: #343b61;
+}
+
+/*Page index.html*/
+
+.contenu{   /*home-wrap*/
+    background-color: rgb(31,30,30);
+}
+
+.partie-top{   /*.g-top*/
+    height: 84vh;
+    position: relative;
+}
+
+/*.video-wrap>*{
+    height: 600px;
+}*/
+
+
+.video-wrap{
+    height: 530px;
+    flex: 1 1 250px;
+    border: 1px solid white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+
+.partie-top-left{
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-right: 5px solid #77b6fe44;
+    border-bottom: 5px solid #77b6fe44;
+    border-bottom-right-radius: 10px;
+    width: 14%;
+    height: 98%;
+    z-index: 1;
+}
+
+.partie-top-right{
+    position: absolute;
+    right: 0;
+    top: 0;
+    border-left: 5px solid #77b6fe44;
+    border-bottom: 5px solid #77b6fe44;
+    border-bottom-left-radius: 10px;
+    width: 23%;
+    height: 98%;
+    z-index: 1;
+}
+
+div .envoi-message-input{
+    border: 3px solid #000e388e;
+    background-color: whitesmoke;
+    border-radius: 8px;
+}
+
+.cursor-pointer{
+    cursor: pointer;
+    padding: 5px;
+}
+
+.cursor-pointer:hover{
+    cursor: pointer;
+    padding: 5px;
+    /*background-color: rgb(226, 225, 225);*/
+    color: black;
+    border-radius: 8px;
+}
+
+.partie-bottom{
+    padding: 9px 20px;
+    box-shadow: 0 0 5px black;
+    z-index: 2;
+    height: 15.8vh;
+    background-color: #77b6fe0a;
+}
+
+.bottom-middle{
+    position: absolute;
+    bottom: 68px;
+    left: 0px;
+    right: 0px;
+    text-align: center;
+}
+
+.display-center{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.mic-toggle-wrap, .video-toggle-wrap{
+    background: white;
+    backdrop-filter: blur(50px);
+    color: black;
+    transition: 0.5s;
+}
+
+.mic-toggle-wrap:hover, .video-toggle-wrap:hover{
+    background-color: #77b6fe44;
+    color: white;
+}
+
+.enregistrement{
+    background-color: black;
+    color: white;
+    padding: 5px;
+    margin-top: 8px;
+    margin-left: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.present-now-wrap{
+    color: white;
+    transition: 0.5s;
+}
+
+.present-now-wrap:hover{
+    background-color: rgb(226, 225, 225);;
+    color: black;
+}
+
+.message{
+    border: 2px solid rgb(226, 225, 225);
+    color: white;
+    transition: 0.5s;
+    border-radius: 8px;
+}
+
+.message:hover{
+    border: 2px solid rgb(226, 225, 225);
+    color: black;
+    background-color: rgb(226, 225, 225);
+}
+
+.bottom-left{
+    position: relative;
+    padding: 5px;
+}
+
+.action-icon-style{
+    height: 40px;
+    width: 40px;
+    border: 2px solid lightgray;
+    border-radius: 8px;
+}
+
+.top-remote-video-show-wrap{
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+video{
+    border: 2px solid rgba(128, 128, 128, 0.822);
+    width: 300px;
+    margin: 0px 5px;
+    border-radius: 5px;
+    height: 172px;
+}

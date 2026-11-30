@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application de visioconference</title>
+    <link rel="stylesheet" href="public/fichiers-autres/css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+</head>
+<body id="connexion">
+    
+    <div class="contenu-reunion">
+        <div class="nouvelleR">
+            <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="38" fill="currentColor" class="bi bi-camera-video-fill" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2V5z"/>
+                </svg>
+            </span>
+            <a class="nouvelle-reunion">Nouvelle reunion</a>
+        </div>
+        <div class="rejoindreR">
+            <input type="text" placeholder="Entrer un code" class="entrer-code">
+            <a class="rejoindre-action">Rejoindre</a>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script> //ce script c'est du jquery
+
+        //On cree les fonctionnalites des bouttons
+        $(function(){
+           
+            $(document).on("click", ".rejoindre-action", function(){ 
+                var valeur_rejoindre = $(".entrer-code").val();  //On cree une fonctionnalite pour acceder au code de la reunion, on recupere la valeur de saisie
+                var reunion_url = window.location.origin+"?reunion_id="+valeur_rejoindre;    //window.location.origin c'est comme http://facebook.com
+                window.location.replace(reunion_url);    //Maitenant on va utiliser une fonction pour le rediriger vesr notre reunion
+            })
+
+            //On cree une fonctionnalite pour creer une nouvelle reunion, on utilise la meme classe pour les deux bouttons
+            $(document).on("click", ".nouvelle-reunion", function(){ 
+                var code_aleatoire = Math.floor(Math.random()*100000000)       //On genere ici un code aleatoire, on obtient jusqu'a huit 0 apres le 1
+                var reunion_url = window.location.origin+"?reunion_id="+code_aleatoire;  
+                window.location.replace(reunion_url);    //Maitenant on va utiliser une fonction pour le rediriger vesr notre reunion
+            })
+        })
+    </script>
+    
+</body>
+</html>

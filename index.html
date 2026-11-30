@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application de visioconference</title>
+    <link rel="stylesheet" href="public/fichiers-autres/css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="public/fichiers-autres/js/application.js"></script>
+    <script>
+        $(function(){
+            //Ici nous obtiendrons tous les parametres de l'url
+            const urlParams = new URLSearchParams(window.location.search);
+            var reunionId = urlParams.get("reunion_id"); //On recupere l'identifiant de la reunion
+            var id_utilisateur = window.prompt("entrer votre ID");
+            //On verifie si l'id utilisateur esy vide ou pas
+            if(!id_utilisateur || !reunionId){
+                alert("Votre ID ou l'ID de la reunion est vide");
+                //Redirection vers la page vers la page d'accueil
+                window.location.href = "/action.html";
+                return;
+            }
+            else{
+                alert("L'utilisateur "+id_utilisateur+" s'est connecte avec l'id "+reunionId);
+            }
+            //Sinon on passe les deux valeurs a la fonction monApplication
+            $("#reunionContainer").show(); //cette methode permet de montrer le contenu de l'identifiant
+
+            monApplication._init(id_utilisateur, reunionId)
+        })
+
+        //Pour afficher ou cacher la partie message
+        $(document).ready(function(){
+            $('#bouton_message').click(function(){
+                $('#partie_message').toggle(900);
+            });
+        });
+
+        //Pour afficher ou cacher la partie participant
+        $(document).ready(function(){
+            $('#bouton_participant').click(function(){
+                $('#partie_participant').toggle(900);
+            });
+        });
+
+    </script>
+</head>
+<body>
+    
+    <main class=" d-flex flex-column contenu">
+        <div class="partie-top text-light"> <!-- C'est le video a distant -->
+            <div class="top-remote-video-show-wrap d-flex">
+                
+                <!--Partie particpant-->
+                <div class="partie-top-left ps-2 pe-2" id="partie_participant" style="overflow-y: auto;">
+                    <div class="p-2 mt-2" style="border-radius: 8px; width: 90%; margin: auto; background-color: black; color: white; text-align: center;">
+                        <span>
+                            <!--Icone participant-->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16" >
+                                <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/>
+                            </svg>
+                        </span>
+                        <span>Participant(s)</span>
+                    </div>
+                    <div class="afficher-participant">
+                        <div class="afficher-nom-participant mt-4 ms-2 p-2" style="background-color: #77b6fe44; color: white; border-radius: 5px; position: relative;">moi
+                            <span style="position: absolute; right: 0;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-dot" viewBox="0 0 16 16" style="color: #00ff00;">
+                                    <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                    
+                </div>
+
+                <!--Partie conteneur video-->
+                <div id="reunionContainer" style="display: none; width: 63%; margin-right: 122px;">
+                    <div class="call-wrap" style="background-color: black;">
+                        <div class="video-wrap" id="divUsers" style="display: flex; flex-wrap: wrap; overflow: scroll;">
+                            <div id="moi" class="userbox display-center flex-column">
+                                <h2 class="display-center" style="font-size: 15px;"></h2>
+                                <div class="display-center">
+                                    <video autoplay muted id="lecteur_video_local"></video>
+                                </div>
+                            </div>
+                            <div id="otherTemplate" class="userbox display-center flex-column" style="display: none;">
+                                <h2 class="display-center" style="font-size: 15px;"></h2>
+                                <div class="display-center">
+                                    <!--Video distant-->
+                                    <video autoplay muted></video>
+                                    <audio autoplay controls style="display: none;"></audio>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!--Partie message-->
+                <div class="partie-top-right ps-2 pe-2" id="partie_message">
+                    <!--Icone message-->
+                    <div class="top-right-chat-wrap pt-2 pb-2 mt-2" style="border-radius: 8px; width: 80%; margin: auto; background-color: black; color: white;">
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chat-left-dots-fill" viewBox="0 0 16 16" style="margin-left: 60px;">
+                                <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4.414a1 1 0 0 0-.707.293L.854 15.146A.5.5 0 0 1 0 14.793V2zm5 4a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm4 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/>
+                            </svg>
+                        </span>
+                        <span>message</span>
+                    </div>
+                    <div class="entete-reunion d-flex justify-content-between ps-2 mt-3" style="height: 65vh;">
+
+                        <div class="afficher-message" id="messages" style="margin-bottom: 5px; height: 85%; width: 100%; overflow-y: scroll;">
+                        </div>
+                        <div class="d-flex justify-content-between ps-1 pe-1" style="align-items: flex-end;">
+                            <div class="envoi-message" style="width: 85%; position: relative;">
+                                <input type="text" name="" class="envoi-message-input p-1" id="contenuMessage" placeholder="ecrivez votre message" style="width: 260px; height: 35px; position: absolute; right: 0; bottom: 0; margin-right: 12px;">
+                            </div>
+                            <div class="envoi-message-action" id="boutonEnvoi" style="cursor: pointer;">
+                                <span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-send-fill" viewBox="0 0 16 16" style="margin-bottom: 5px;">
+                                        <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083l6-15Zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471-.47 1.178Z"/>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        <div class="partie-bottom d-flex justify-content-between align-items-center">
+
+            <!-- input file -->
+
+            <div class="show-attach-file"></div>
+            <div class="upload-attach-file">
+                <form enctype="multipart/form-data" ref="uploadform"
+                class="display-center" id="uploadform" 
+                style="justify-content:space-between;" >
+                <div class="custom-file" style="flex-basis: 79%;">
+                    <input type="file" class="custom-file-input bg-primary" 
+                    id="customFile" name="imagefile">
+                    <label for="customFile"
+                    class="custom-file-label">choose File</label>
+                </div>
+                <div class="share-button-wrap">
+                    <button class="btn btn-primary btn-sm
+                     share-attach" style="flex-basis: 19%;padding: 6px 20px;">Share</button>
+                </div>
+            </form>
+            </div>
+
+        
+
+
+
+
+
+
+
+
+            <div class="bottom-left d-flex" style="height: 10vh;">
+                <div class="action-icon-style ms-2 me-2 cursor-pointer" id="bouton_participant" style="background-color: rgb(226, 225, 225); margin-top: 8px; text-align: center;">
+                    <span>
+                        <!--Icone particpant-->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16">
+                            <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="enregistrement d-flex justify-content-center flex-column align-items-center" id="bouton-enregistrement">
+                    <span class="commencer-enregistrement" style="text-align: center;">
+                        <!--Icone enregistrement-->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-record-btn" viewBox="0 0 16 16" style="color:red;">
+                            <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                            <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm15 0a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+                        </svg><br>
+                        Enregistrer
+                    </span>
+                </div>
+                
+            </div>
+            <div class="bottom-middle d-flex justify-content-center align-items-center" style="height: 10vh;">
+                <!--c'est pour activer ou desactiver le boutton-->
+                <div class="mic-toggle-wrap action-icon-style me-2 cursor-pointer" id="microphoneDes" style="border: 3px solid #77b6febe; border-radius: 50%; width: 50px; height: 50px;">
+                    <span>
+                        <!--Icone microphone-->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" class="bi bi-mic-mute-fill" viewBox="0 0 16 16">
+                            <path d="M13 8c0 .564-.094 1.107-.266 1.613l-.814-.814A4.02 4.02 0 0 0 12 8V7a.5.5 0 0 1 1 0v1zm-5 4c.818 0 1.578-.245 2.212-.667l.718.719a4.973 4.973 0 0 1-2.43.923V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 1 0v1a4 4 0 0 0 4 4zm3-9v4.879L5.158 2.037A3.001 3.001 0 0 1 11 3z"/>
+                            <path d="M9.486 10.607 5 6.12V8a3 3 0 0 0 4.486 2.607zm-7.84-9.253 12 12 .708-.708-12-12-.708.708z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="video-toggle-wrap action-icon-style me-5 cursor-pointer" id="videoCamOnOff" style="border: 3px solid #77b6febe; border-radius: 50%; width: 50px; height: 50px;">
+                    <span>
+                        <!--Icone video-->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" class="bi bi-camera-video-off-fill" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M10.961 12.365a1.99 1.99 0 0 0 .522-1.103l3.11 1.382A1 1 0 0 0 16 11.731V4.269a1 1 0 0 0-1.406-.913l-3.111 1.382A2 2 0 0 0 9.5 3H4.272l6.69 9.365zm-10.114-9A2.001 2.001 0 0 0 0 5v6a2 2 0 0 0 2 2h5.728L.847 3.366zm9.746 11.925-10-14 .814-.58 10 14-.814.58z"/>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+            <div class="bottom-right d-flex justify-content-center align-items-center" style="height: 11vh;">
+                <div class="present-now-wrap d-flex justify-content-center flex-column align-items-center me-5 cursor-pointer" id="ScreenShareOnOff">
+                    <span>
+                        <!--Icone partage d'ecran-->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-down-square" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M15 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2zM0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm8.5 2.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V4.5z"/>
+                        </svg>
+                    </span>
+                    <div>Partage d'ecran</div>
+                </div>
+                <div class="message d-flex justify-content-center flex-column align-items-center me-3 cursor-pointer" id="bouton_message">
+                    <span>
+                        <!--Icone message-->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-chat-left-text-fill" viewBox="0 0 16 16">
+                            <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4.414a1 1 0 0 0-.707.293L.854 15.146A.5.5 0 0 1 0 14.793V2zm3.5 1a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1h-9zm0 2.5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1h-9zm0 2.5a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5z"/>
+                        </svg>
+                    </span>
+                </div>
+                
+            </div>
+        </div>
+    </main>
+</body>
+</html>
