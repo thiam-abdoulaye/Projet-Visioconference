@@ -7,14 +7,41 @@ const chemin = require("path");
 
 //On charge la fonction express
 var app = express();  //Cela creer un serveur de base implicitement en arriere-plan
-var server = app.listen(4003, function(){   //Maintenant le serveur va fonctionner sur le port 3000
-    console.log("connexion au serveur sur le port 4003...");
-});  
-const fs=require('fs');
-const fileUpload=require("express-fileupload");
+//L'hebergeur (Render...) impose son port via la variable PORT, sinon on utilise 4003 en local
+const PORT = process.env.PORT || 4003;
+var server = app.listen(PORT, function(){
+    console.log("connexion au serveur sur le port " + PORT + "...");
+});
+
+//Taille maximale d'un fichier partage dans une reunion (10 Mo)
+const TAILLE_MAX_FICHIER = 10 * 1024 * 1024;
 
 //On utilise cet serveur pour configurer les parametres de socket io
-const io = require("socket.io")(server);  //On lie le socket io au serveur
+const io = require("socket.io")(server, {
+    maxHttpBufferSize: TAILLE_MAX_FICHIER + 1024 * 1024  //Permet de faire passer les fichiers partages
+});  //On lie le socket io au serveur
+
+//Route utilisee par un service de surveillance (UptimeRobot...) pour garder le serveur eveille
+app.get("/sante", function(req, res){
+    res.send("ok");
+});
+
+//Configuration STUN/TURN envoyee au navigateur.
+//Le serveur TURN est optionnel : il se configure avec les variables d'environnement
+//TURN_URLS (plusieurs adresses separees par des virgules), TURN_USERNAME et TURN_CREDENTIAL
+app.get("/config-ice", function(req, res){
+    var iceServers = [
+        { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }
+    ];
+    if(process.env.TURN_URLS){
+        iceServers.push({
+            urls: process.env.TURN_URLS.split(",").map((u) => u.trim()),
+            username: process.env.TURN_USERNAME,
+            credential: process.env.TURN_CREDENTIAL
+        });
+    }
+    res.json({ iceServers: iceServers });
+});
 
 //On definit le repertoire static
 app.use(express.static(chemin.join(__dirname, ""))); //dossier racine, a chaque fois que nous executons plusieurs fichiers de base seront crees dans la bibliotheque express
@@ -83,26 +110,23 @@ io.on("connection",(socket) =>{   //On a utilise ici une fonction flechee
 
     
 
-     //video partie 2 fichier
-   /* socket.on("fileTransferToOther", (msg) =>{
-        console.log(msg);
+    //Partage de fichiers : le fichier est transmis directement aux autres participants
+    //de la reunion, sans etre enregistre sur le serveur
+    socket.on("fileTransferToOther", (fichier) =>{
         var utilisateur = connexionUtilisateurs.find((p) =>p.connectionId == socket.id);
-        if(utilisateur){
-            var reunionid = utilisateur.reunionId;
-            //On declare une variable a la quelle on va recevoir le message
-            var from = utilisateur.user_id;
-            var liste = connexionUtilisateurs.filter((p) =>p.reunionId == reunionid);
-            //Nous egalement a d'autres clients
-            liste.forEach((v) =>{
-                socket.to(v.connectionId).emit("afficherfileMessage", {
-                    username:msg.username,
-                    reunionid:msg.reunionid,
-                    filePath:msg.filePath,
-                    fileName:msg.fileName,
-                });
+        if(!utilisateur || !fichier || !fichier.data) return;
+        if(fichier.data.length > TAILLE_MAX_FICHIER) return;
+
+        var liste = connexionUtilisateurs.filter((p) =>p.reunionId == utilisateur.reunionId);
+        liste.forEach((v) =>{
+            socket.to(v.connectionId).emit("afficherfileMessage", {
+                username: utilisateur.user_id,
+                fileName: String(fichier.fileName),
+                fileType: String(fichier.fileType || ""),
+                data: fichier.data
             });
-        } 
-    });*/
+        });
+    });
 
 
 
@@ -137,22 +161,4 @@ io.on("connection",(socket) =>{   //On a utilise ici une fonction flechee
     });
 });
 
-app.use(fileUpload());
-app.post("/attachimg", function(req,res){
-    var data=req.body;
-    var imageFile=req.files.zipfile;
-    console.log(imageFile);
-    var dir="public/attachment/"+data.reunionId+"/";
-    if(!fs.existsSync(dir)){
-        fs.mkdirSync(dir, { recursive: true });
-    }
-
-      imageFile.mv("public/attachment/"+data.reunionId+"/"+imageFile.name,function(error){
-        if(error){
-            console.log("erreur de chargement, erreur:"+error);
-        }else{
-            console.log("chargement reussi!!!");
-        }
-      })
-})
 /* On va stocker les informations des utilisateurs afin d'informer les autres utilisateurs */

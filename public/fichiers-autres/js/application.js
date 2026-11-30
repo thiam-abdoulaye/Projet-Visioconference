@@ -217,25 +217,24 @@ var processusApplication = (function(){   //Fonctions d'aide
 
 
     //Configuration
+    //Configuration par defaut (STUN uniquement), remplacee par celle du serveur
+    //qui peut ajouter un serveur TURN (voir la route /config-ice dans server.js)
     var configurationICE = {
         iceServers:[
-            {
-                urls:"stun:stun.l.google.com:19302",
-                urls:"stun:stun1.l.google.com:19302",
-                
-            },
-            {
-                urls: 'turn:my-turn-server.mycompany.com:19403',
-                username: 'optional-username',
-                credential: 'auth-token'
-            }
+            { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }
         ]
     }
+    var chargementConfigurationICE = fetch("/config-ice")
+        .then((reponse) => reponse.json())
+        .then((config) => { configurationICE = config; })
+        .catch(() => { console.log("Configuration ICE du serveur indisponible, STUN par defaut utilise"); });
 
     var flux_video_distant = [];
     var flux_audio_distant = [];
 
     async function etablirConnexion(connid){
+        //On attend d'avoir recu la configuration STUN/TURN du serveur
+        await chargementConfigurationICE;
         //Maintenant nous pouvons acceder a la nouvelle connexion via ce processus
         var connexion = new RTCPeerConnection(configurationICE);  //Maintenant cette variable de connection possede de nombreuses proprietes de connection webrtc
 
@@ -448,19 +447,11 @@ var monApplication = (function(){ //Ceci est une fonction immediatement invoquee
         });
 
 
-        //video partie 2 
-        /*socket.on("afficherfileMessage", function (donnees){
-            var time=new Date();
-            var ltime= time.toLocaleString("en-US",{
-                hour:"numeric",
-                minute:"numeric",
-                hour12:true
-            })
-            var attachFileAreaForOther=doocument.querySelector(".show-attach-file");
-
-            attachFileAreaForOther.innerHTML+="<div class='left-align' style='display:flex;align-items:center;'><img  src='piblic/other.png' style='height:40px;width:40px'class='caller-image circle'><div style='font-weight:600px;margin:0 5px;'>"+donnees.username+"</div>:</div><a style='color:#007bff;' href='"+donnees.filePath+"' download>"
-            +donnees.fileName+"</a><div></div><br/>"
-        })*/
+        //Reception d'un fichier partage par un autre participant
+        socket.on("afficherfileMessage", function (donnees){
+            var fichier = new Blob([donnees.data], { type: donnees.fileType });
+            afficherFichierPartage(donnees.username, donnees.fileName, fichier);
+        });
 
 
 
@@ -633,42 +624,39 @@ var monApplication = (function(){ //Ceci est une fonction immediatement invoquee
     })
 
 
-    $(document).on("click",".share-attach", function(e){
+    //Affiche un fichier partage avec un lien de telechargement
+    function afficherFichierPartage(nom_utilisateur, nom_fichier, fichier){
+        var lien = $("<a download style='color:#007bff;'></a>")
+            .attr("href", URL.createObjectURL(fichier))
+            .attr("download", nom_fichier)
+            .text(nom_fichier);
+        var ligne = $("<div class='left-align' style='display:flex;align-items:center;margin-bottom:8px;'></div>")
+            .append($("<div style='font-weight:600;margin:0 5px;'></div>").text(nom_utilisateur))
+            .append(": ")
+            .append(lien);
+        $(".show-attach-file").append(ligne);
+    }
+
+    //Partage d'un fichier : il est envoye directement aux participants via Socket.IO
+    var TAILLE_MAX_FICHIER = 10 * 1024 * 1024;  //10 Mo, comme sur le serveur
+    $(document).on("click",".share-attach", async function(e){
         e.preventDefault();
-       var att_img= $("#customFile").prop('files')[0];
-       var formData=new FormData();
-       formData.append("zipfile",att_img);
-       formData.append("reunion_id",reunionId);
-       formData.append("username",user_id);
-       console.log(formData);
-       $.ajax({
-        url :base_url+"/attachimg",
-        type:"POST",
-        data:formData,
-        contentType:false,
-        processData:false,
-        success: function(response){
-            console.log(response)
-        },
-        error:function(){
-            console.log("error");
-        },
+        var fichier = $("#customFile").prop('files')[0];
+        if(!fichier) return;
+        if(fichier.size > TAILLE_MAX_FICHIER){
+            alert("Le fichier est trop volumineux (10 Mo maximum).");
+            return;
+        }
 
-       });
+        socket.emit("fileTransferToOther", {
+            fileName: fichier.name,
+            fileType: fichier.type,
+            data: await fichier.arrayBuffer()
+        });
 
-       /*var attachFileArea = document.querySelector(".show-attach-file");
-       var attachFileName = $("#customFile").val().split("\\").pop();
-       var attachFilePath = "public/attachment/"+reunionId+"/"+attachFileName;
-       attachFileArea.innerHTML += "<div class='left-align' style='display:flex;align-items:center;'><img  src='public/other.png' style='height:40px;width:40px'class='caller-image circle'><div style='font-weight:600;margin:0 5px;'>"+user_id+"</div>:<div><a style='color:#007bff;' href='"+attachFilePath+"' download>"
-        +attachFileName+"</a></div></div><br/>";
+        afficherFichierPartage(user_id + " (moi)", fichier.name, fichier);
+        $("#customFile").val("");
         $("label.custom-file-label").text("");
-        socket.emit("fileTransferToOther",{
-            username:user_id,
-            reunionid:reunionId,
-            filePath:attachFilePath,
-            fileName:attachFileName,
-        });*/
-
     })
 
     return {
