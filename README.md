@@ -53,5 +53,5 @@ Pour tester à plusieurs sur le même ordinateur, ouvrez la réunion dans deux o
 
 ## Auteurs
 
-- **Abdoulaye Thiam** — [GitHub](https://github.com/thiam-abdoulaye)
+- **Abdoulaye Thiam** — [GitHub](https://github.com/thiam-abdoulaye) · [LinkedIn](https://www.linkedin.com/in/abdoulaye-thiam-aaa7a225a/)
 - **Seydou Sylla** — [LinkedIn](http://www.linkedin.com/in/seydou-sylla-ss2000)
