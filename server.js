@@ -144,7 +144,7 @@ app.post("/attachimg", function(req,res){
     console.log(imageFile);
     var dir="public/attachment/"+data.reunionId+"/";
     if(!fs.existsSync(dir)){
-        fs.mkdirSync(dir);
+        fs.mkdirSync(dir, { recursive: true });
     }
 
       imageFile.mv("public/attachment/"+data.reunionId+"/"+imageFile.name,function(error){
